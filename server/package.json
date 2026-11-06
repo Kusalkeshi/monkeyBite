@@ -1,0 +1,21 @@
+{
+  "name": "banana-rush-server",
+  "version": "1.0.0",
+  "description": "Node.js/Express REST API for the Banana Rush puzzle game (CIS046-3)",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.2",
+    "express-mysql-session": "^3.0.3",
+    "express-rate-limit": "^7.5.0",
+    "express-session": "^1.18.1",
+    "mysql2": "^3.11.5"
+  }
+}
