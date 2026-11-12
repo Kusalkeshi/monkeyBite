@@ -50,13 +50,13 @@ export default function Leaderboard() {
         ) : (
           <table>
             <thead>
-              <tr><th>#</th><th>Player</th><th>Score</th><th>Solved</th><th>Level</th></tr>
+              <tr><th>#</th><th>Player</th><th>Score</th><th>Bananas</th><th>Level</th></tr>
             </thead>
             <tbody>
               {rows.map((r, i) => (
                 <tr key={`${r.username}-${r.endedAt}-${i}`}>
                   <td className="rank">{MEDALS[i] ?? i + 1}</td><td>{r.username}</td><td><strong>{r.score}</strong></td>
-                  <td>{r.solved}</td><td className="cap">{r.difficulty}</td>
+                  <td>{r.bananas}</td><td>{r.level}</td>
                 </tr>
               ))}
             </tbody>

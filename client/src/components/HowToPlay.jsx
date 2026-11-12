@@ -1,5 +1,7 @@
 /*
- * HowToPlay.jsx - step-by-step rules with an interactive mini example.
+ * HowToPlay.jsx - the rules of both parts of the game:
+ *   1. the monkey run (main game), and
+ *   2. the rescue puzzle, with an interactive mini example.
  * The example is one real sum from a Banana API puzzle:  1🍌 × 51 = 71🍌  (answer 4).
  * The player taps digits to "try" them and immediately sees whether the sum works.
  * AI-assisted: generated with Claude (Anthropic), reviewed by the student.
@@ -8,7 +10,7 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import Monkey from './Monkey.jsx';
 
-export default function HowToPlay({ onClose, inGame = false }) {
+export default function HowToPlay({ onClose, puzzleRunning = false }) {
   const [tryDigit, setTryDigit] = useState(null);
 
   // Escape key closes the dialog.
@@ -35,10 +37,19 @@ export default function HowToPlay({ onClose, inGame = false }) {
           <h2 id="howto-title">How to play</h2>
         </div>
 
+        <h3 className="howto-part">🐒 1. The monkey run</h3>
         <ol className="steps">
-          <li><strong>Each picture has 6 sums</strong>: 3 going across and 3 going down.</li>
-          <li><strong>Every 🍌 hides the same digit</strong> (a number from 0 to 9).</li>
-          <li><strong>Find that digit</strong> and tap it on the number pad, or type it on your keyboard.</li>
+          <li><strong>Steer the monkey</strong> with the arrow keys or W A S D. On a phone, swipe or use the arrow buttons.</li>
+          <li><strong>Eat bananas</strong> to score points. Eat them all to finish the level.</li>
+          <li><strong>Level 1 is easy</strong>: an empty field and a slow monkey. Each new level adds a few walls and a little speed.</li>
+          <li><strong>Don't hit a wall!</strong> Every crash costs one of your <strong>3 lives</strong> ❤️❤️❤️.</li>
+        </ol>
+
+        <h3 className="howto-part">🆘 2. The rescue puzzle</h3>
+        <ol className="steps">
+          <li><strong>When all lives are gone</strong> you get one picture puzzle with 6 sums.</li>
+          <li><strong>Every 🍌 hides the same digit</strong> (a number from 0 to 9). Find it and tap it before the time runs out.</li>
+          <li><strong>Correct:</strong> you win a new life and the run continues. <strong>Wrong:</strong> game over.</li>
         </ol>
 
         <div className="example">
@@ -59,13 +70,13 @@ export default function HowToPlay({ onClose, inGame = false }) {
         </div>
 
         <ul className="tips">
-          <li>💡 <strong>Tip:</strong> find the <em>shortest</em> sum with a 🍌 and try digits in it.</li>
-          <li>🆘 <strong>Stuck?</strong> Press <em>Hint</em> to narrow it down to 3 digits (you get half the points).</li>
-          <li>🍌 A wrong answer or running out of time costs one banana life.</li>
-          <li>🐒 New? Start with <strong>Practice</strong>: no timer and no lives lost.</li>
+          <li>💡 <strong>Tip:</strong> in the puzzle, find the <em>shortest</em> sum with a 🍌 and try digits in it.</li>
+          <li>🧱 <strong>Tip:</strong> after a crash the monkey waits in the middle until you press a key.</li>
         </ul>
 
-        {inGame && <p className="muted small">Note: the timer keeps running while this window is open.</p>}
+        {puzzleRunning
+          ? <p className="muted small">Note: the puzzle timer keeps running while this window is open.</p>
+          : <p className="muted small">The monkey run is paused while this window is open.</p>}
         <div className="center">
           <button className="btn btn-big" onClick={onClose} autoFocus>Got it, let's play!</button>
         </div>

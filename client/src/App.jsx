@@ -3,6 +3,7 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import NavBar from './components/NavBar.jsx';
 import BananaRain from './components/BananaRain.jsx';
+import JungleBackdrop from './components/JungleBackdrop.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
 import Login from './pages/Login.jsx';
 import Register from './pages/Register.jsx';
@@ -13,6 +14,7 @@ import Profile from './pages/Profile.jsx';
 export default function App() {
   return (
     <>
+      <JungleBackdrop />
       <BananaRain />
       <NavBar />
       <main className="container">

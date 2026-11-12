@@ -28,6 +28,7 @@ export default function Profile() {
       <div className="stats">
         <div><strong>{stats.gamesPlayed}</strong><span>games played</span></div>
         <div><strong>{stats.bestScore}</strong><span>best score</span></div>
+        <div><strong>{stats.totalBananas}</strong><span>bananas eaten</span></div>
         <div><strong>{stats.totalSolved}</strong><span>puzzles solved</span></div>
       </div>
       <h2>Recent games</h2>
@@ -36,16 +37,16 @@ export default function Profile() {
       ) : (
         <table>
           <thead>
-            <tr><th>Date</th><th>Level</th><th>Score</th><th>Solved</th><th>Best streak</th></tr>
+            <tr><th>Date</th><th>Level</th><th>Score</th><th>Bananas</th><th>Puzzles solved</th></tr>
           </thead>
           <tbody>
             {history.map((g) => (
               <tr key={g.id}>
                 <td>{new Date(g.startedAt).toLocaleString()}</td>
-                <td className="cap">{g.difficulty}</td>
+                <td>{g.level}</td>
                 <td><strong>{g.score}</strong></td>
+                <td>{g.bananas}</td>
                 <td>{g.solved}/{g.attempted}</td>
-                <td>{g.bestStreak}</td>
               </tr>
             ))}
           </tbody>
