@@ -57,6 +57,8 @@ export default function Game() {
   const [unsent, setUnsent] = useState(null); // 'crash' | 'clear': that request failed, offer a retry
   const [puzzle, setPuzzle] = useState(null); // { image, seconds }
   const [imageReady, setImageReady] = useState(false);
+  const [chosen, setChosen] = useState(null); // digit the player picked but has not confirmed yet
+  const [zoomed, setZoomed] = useState(false); // puzzle shown full screen
   const [feedback, setFeedback] = useState(null);
   const [error, setError] = useState('');
   const [showHelp, setShowHelp] = useState(() => !hasSeenHelp());
@@ -71,6 +73,8 @@ export default function Game() {
   const loadPuzzle = useCallback(async () => {
     setPhase('loading');
     setImageReady(false);
+    setChosen(null);
+    setZoomed(false);
     setFeedback(null);
     setError('');
     try {
@@ -163,6 +167,7 @@ export default function Game() {
   const submitAnswer = useCallback(async (answer) => {
     if (submittingRef.current) return; // ignore double clicks / key repeats
     submittingRef.current = true;
+    setZoomed(false);
     try {
       const result = await api('/game/answer', { method: 'POST', body: { answer } });
       setGame(result.game);
@@ -182,12 +187,18 @@ export default function Game() {
   const answering = phase === 'puzzle' && imageReady;
   const remaining = useCountdown(puzzle?.seconds ?? 0, answering, handleTimeout);
 
-  // Keyboard: digits answer while a puzzle is shown; Enter/Space continues after feedback.
+  // Keyboard: a digit picks an answer, Enter confirms it, Escape closes the enlarged puzzle;
+  // Enter/Space continues after feedback.
   useEffect(() => {
     if (showHelp) return undefined;
     function handleKeyDown(event) {
-      if (phase === 'puzzle' && imageReady && /^[0-9]$/.test(event.key)) {
-        submitAnswer(Number(event.key));
+      if (event.key === 'Escape') {
+        setZoomed(false);
+      } else if (phase === 'puzzle' && imageReady && /^[0-9]$/.test(event.key)) {
+        setChosen(Number(event.key));
+      } else if (phase === 'puzzle' && imageReady && event.key === 'Enter' && chosen !== null) {
+        event.preventDefault();
+        submitAnswer(chosen);
       } else if (phase === 'feedback' && (event.key === 'Enter' || event.key === ' ')) {
         event.preventDefault();
         goNext();
@@ -195,7 +206,7 @@ export default function Game() {
     }
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [phase, imageReady, showHelp, submitAnswer, goNext]);
+  }, [phase, imageReady, chosen, showHelp, submitAnswer, goNext]);
 
   async function quitGame() {
     try {
@@ -330,34 +341,61 @@ export default function Game() {
       {hud}
 
       <div className="rescue-banner">
-        <strong>🆘 Rescue puzzle</strong>
-        <span>Solve it to win a new life. A wrong answer ends the game.</span>
+        <Monkey mood={mood} size={70} />
+        <div className="rescue-text">
+          <strong>🆘 Rescue puzzle</strong>
+          <span className="rescue-msg">{message}</span>
+          <span className="muted small">Right answer = a new life ❤️ · Wrong answer = game over</span>
+        </div>
       </div>
 
       <div className="timebar">
         <div style={{ width: `${answering ? (remaining / game.timeLimit) * 100 : 100}%` }} />
       </div>
 
-      <div className="stage">
-        <div className="monkey-spot">
-          <SpeechBubble>{message}</SpeechBubble>
-          <Monkey mood={mood} size={160} />
-        </div>
-
+      <div className="puzzle-layout">
         <div className="puzzle">
           {phase === 'loading' && <div className="loader"><Banana size={64} /></div>}
           {phase !== 'loading' && puzzle && (
-            <img
-              src={puzzle.image}
-              alt="Puzzle: six sums where every banana hides the same digit"
-              onLoad={() => setImageReady(true)}
-              onError={() => setError('Could not load the puzzle image')}
-              style={{ opacity: imageReady ? 1 : 0.2 }}
-            />
+            <>
+              <img
+                src={puzzle.image}
+                alt="Puzzle: six sums where every banana hides the same digit"
+                onLoad={() => setImageReady(true)}
+                onError={() => setError('Could not load the puzzle image')}
+                onClick={() => imageReady && setZoomed(true)}
+                style={{ opacity: imageReady ? 1 : 0.2 }}
+              />
+              {imageReady && phase === 'puzzle' && (
+                <button className="zoom-btn" onClick={() => setZoomed(true)}>🔍 Enlarge</button>
+              )}
+            </>
           )}
           {phase === 'feedback' && feedback?.correct && <BananaBurst key={game.attempted} />}
         </div>
+
+        <aside className="solve-help">
+          <h3>How to solve it</h3>
+          <ol>
+            <li><b>3 sums go across</b> ➡️<br />Read each row from left to right.</li>
+            <li><b>3 sums go down</b> ⬇️<br />Read each column from top to bottom.</li>
+            <li><b>Every 🍌 is the same digit</b> (0 to 9).</li>
+            <li>Find the <b>shortest sum</b> with a 🍌 and try digits in it until the sum is right.</li>
+          </ol>
+          <p className="symbols">
+            <span><b>+</b> add</span><span><b>−</b> subtract</span>
+            <span><b>×</b> multiply</span><span><b>÷</b> divide</span>
+          </p>
+        </aside>
       </div>
+
+      {zoomed && puzzle && (
+        <div className="zoom-backdrop" onClick={() => setZoomed(false)} role="dialog" aria-label="Enlarged puzzle">
+          <img src={puzzle.image} alt="Enlarged puzzle" />
+          <p>Tap anywhere or press Esc to close · ⏱ {Math.ceil(remaining)}s left
+            {chosen !== null && <> · your answer: <b>{chosen}</b></>}</p>
+        </div>
+      )}
 
       {error && <p className="error">{error} <button className="btn btn-small" onClick={loadPuzzle}>Retry</button></p>}
 
@@ -378,11 +416,18 @@ export default function Game() {
         </div>
       ) : (
         <>
-          <p className="ask">Tap the digit that hides under <strong>every</strong> 🍌</p>
+          <p className="ask">Which digit hides under <strong>every</strong> 🍌? Pick it, then press the green button.</p>
           <div className="numpad">
             {[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map((n) => (
-              <button key={n} disabled={!answering} onClick={() => submitAnswer(n)}>{n}</button>
+              <button key={n} disabled={!answering} onClick={() => setChosen(n)}
+                      className={chosen === n ? 'chosen' : undefined} aria-pressed={chosen === n}>{n}</button>
             ))}
+          </div>
+          <div className="confirm-row">
+            <button className="btn btn-big btn-confirm" disabled={!answering || chosen === null}
+                    onClick={() => submitAnswer(chosen)}>
+              {chosen === null ? 'Pick a digit first' : <>✔ My answer is {chosen}</>}
+            </button>
           </div>
           <div className="actions">
             <button className="btn btn-ghost btn-small" onClick={quitGame}>End game</button>

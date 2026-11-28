@@ -48,7 +48,7 @@ export default function HowToPlay({ onClose, puzzleRunning = false }) {
         <h3 className="howto-part">🆘 2. The rescue puzzle</h3>
         <ol className="steps">
           <li><strong>When all lives are gone</strong> you get one picture puzzle with 6 sums.</li>
-          <li><strong>Every 🍌 hides the same digit</strong> (a number from 0 to 9). Find it and tap it before the time runs out.</li>
+          <li><strong>Every 🍌 hides the same digit</strong> (a number from 0 to 9). Pick it, then press the green button to confirm, before the time runs out. Tap the picture to enlarge it.</li>
           <li><strong>Correct:</strong> you win a new life and the run continues. <strong>Wrong:</strong> game over.</li>
         </ol>
 

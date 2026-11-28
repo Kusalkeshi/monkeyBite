@@ -389,6 +389,56 @@ input:focus {
   border-left: 6px solid var(--bad);
 }
 .rescue-banner strong { font-family: 'Fredoka', sans-serif; font-size: 1.2rem; color: var(--bad); }
+.rescue-banner { align-items: center; flex-wrap: nowrap; }
+.rescue-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.rescue-msg { font-weight: 700; font-size: 1.05rem; }
+
+/* rescue puzzle: big picture on the left, short "how to solve" on the right */
+.puzzle-layout { display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 18px; align-items: stretch; }
+@media (max-width: 780px) { .puzzle-layout { grid-template-columns: minmax(0, 1fr); } }
+.puzzle img { cursor: zoom-in; width: 100%; height: auto; }
+.zoom-btn {
+  position: absolute; right: 22px; bottom: 22px; z-index: 1; cursor: pointer;
+  font: inherit; font-weight: 700; font-size: .95rem; padding: 6px 12px; border-radius: 999px;
+  color: #fff; background: rgba(40, 22, 8, .82); border: 1px solid rgba(255, 255, 255, .35);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, .35);
+}
+.zoom-btn:hover { background: rgba(40, 22, 8, .95); }
+.solve-help {
+  padding: 14px 16px; border-radius: 16px; border: 1px solid var(--border);
+  background: linear-gradient(180deg, #fffdf4, #f6ecd0);
+}
+.solve-help h3 { margin: 0 0 8px; font-family: 'Fredoka', sans-serif; font-size: 1.2rem; color: var(--fur-dark); }
+.solve-help ol { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 8px; line-height: 1.4; }
+.solve-help li::marker { font-weight: 800; color: var(--banana-deep); }
+.symbols { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; margin: 12px 0 0; font-size: .95rem; }
+.symbols b { display: inline-block; width: 1.2em; text-align: center; color: var(--bad); font-size: 1.15rem; }
+
+/* picked digit stays pressed down and outlined until it is confirmed */
+.numpad button.chosen {
+  transform: translateY(4px); color: #fff; text-shadow: 0 1px 0 rgba(0, 0, 0, .3);
+  background: linear-gradient(180deg, #43b25c, var(--good)); border-color: #1f6a31;
+  box-shadow: inset 0 2px 5px rgba(0, 40, 10, .45), 0 1px 0 #1f6a31;
+  outline: 3px solid var(--good); outline-offset: 3px;
+}
+.confirm-row { text-align: center; margin: -4px 0 14px; }
+.btn-confirm:not(:disabled) {
+  color: #fff; text-shadow: 0 1px 0 rgba(0, 0, 0, .3); border-color: #1f6a31;
+  background: linear-gradient(180deg, #5cc574, #43b25c 45%, var(--good));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), 0 4px 0 #1f6a31, 0 8px 14px rgba(0, 50, 10, .3);
+}
+
+/* enlarged puzzle */
+.zoom-backdrop {
+  position: fixed; inset: 0; z-index: 20; cursor: zoom-out;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 16px;
+  background: rgba(5, 25, 12, .8); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+}
+.zoom-backdrop img {
+  width: min(96vw, 1320px); max-height: 82vh; object-fit: contain;
+  background: #fff; border-radius: 12px; padding: 8px; box-shadow: 0 20px 60px rgba(0, 0, 0, .5);
+}
+.zoom-backdrop p { margin: 0; color: #fff; font-weight: 700; text-align: center; }
 .howto-part { margin: 14px 0 4px; font-size: 1.15rem; color: var(--fur-dark); }
 
 /* ---------------------------------------------------------------- user-friendliness additions */
