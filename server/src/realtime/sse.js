@@ -34,12 +34,16 @@ function broadcast(eventName, data) {
 }
 
 export function registerSseListener() {
-  gameEvents.on(GameEvent.PUZZLE_SOLVED, ({ username, points, ranked }) => {
-    if (ranked) broadcast('activity', { text: `${username} solved a puzzle (+${points})`, at: Date.now() });
+  gameEvents.on(GameEvent.LEVEL_CLEARED, ({ username, level }) => {
+    broadcast('activity', { text: `${username} reached level ${level}`, at: Date.now() });
   });
-  gameEvents.on(GameEvent.GAME_OVER, ({ username, score, ranked }) => {
-    if (!ranked) return; // practice games are not announced
-    broadcast('activity', { text: `${username} finished a game with ${score} points`, at: Date.now() });
+  gameEvents.on(GameEvent.PUZZLE_SOLVED, ({ username }) => {
+    broadcast('activity', { text: `${username} solved a puzzle and won a new life`, at: Date.now() });
+  });
+  gameEvents.on(GameEvent.GAME_OVER, ({ username, score, bananas, level }) => {
+    broadcast('activity', {
+      text: `${username} finished on level ${level}: ${bananas} bananas, ${score} points`, at: Date.now(),
+    });
     broadcast('leaderboard', { changed: true });
   });
 

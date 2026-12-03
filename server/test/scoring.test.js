@@ -5,8 +5,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  isCorrect, isTimedOut, pointsFor, isValidDifficulty, isRanked, losesLifeOnMistake, hintOptions, GRACE_SECONDS,
+  isCorrect, isTimedOut, levelSettings, maxBananasIn, creditedBananas, pointsForBananas,
+  GRACE_SECONDS, MIN_STEP_MS, START_LIVES,
 } from '../src/game/scoring.js';
+
+test('a game starts with 3 lives', () => {
+  assert.equal(START_LIVES, 3);
+});
 
 test('isCorrect accepts the right digit as number or string', () => {
   assert.equal(isCorrect(7, 7), true);
@@ -22,55 +27,65 @@ test('isCorrect rejects wrong, empty and non-numeric answers', () => {
   assert.equal(isCorrect('-7', 7), false);
 });
 
-test('isTimedOut respects the time limit plus grace period', () => {
-  assert.equal(isTimedOut('normal', 60 + GRACE_SECONDS), false);
-  assert.equal(isTimedOut('normal', 60 + GRACE_SECONDS + 0.1), true);
+test('isTimedOut respects the puzzle time plus grace period', () => {
+  const { puzzleTime } = levelSettings(3);
+  assert.equal(isTimedOut(3, puzzleTime + GRACE_SECONDS), false);
+  assert.equal(isTimedOut(3, puzzleTime + GRACE_SECONDS + 0.1), true);
 });
 
-test('practice mode is untimed, unranked, scoreless and forgiving', () => {
-  assert.equal(isTimedOut('practice', 10_000), false);
-  assert.equal(isRanked('practice'), false);
-  assert.equal(losesLifeOnMistake('practice'), false);
-  assert.equal(pointsFor({ difficulty: 'practice', secondsTaken: 0, streak: 5 }), 0);
-  assert.equal(isRanked('easy'), true);
-  assert.equal(losesLifeOnMistake('hard'), true);
+test('level 1 is as simple as possible: no inner walls, slow monkey, few bananas', () => {
+  assert.deepEqual(levelSettings(1), {
+    level: 1, stepMs: 230, walls: 0, bananasToClear: 5, pointsPerBanana: 10, puzzleTime: 60,
+  });
 });
 
-test('pointsFor rewards speed, streaks and difficulty', () => {
-  const slow = pointsFor({ difficulty: 'normal', secondsTaken: 60, streak: 0 });
-  const fast = pointsFor({ difficulty: 'normal', secondsTaken: 0, streak: 0 });
-  assert.equal(slow, 20); // (10 + 0 + 0) * 2
-  assert.equal(fast, 40); // (10 + 10 + 0) * 2
-  assert.ok(pointsFor({ difficulty: 'normal', secondsTaken: 0, streak: 3 }) > fast);
-  assert.ok(pointsFor({ difficulty: 'hard', secondsTaken: 0, streak: 0 }) >
-            pointsFor({ difficulty: 'easy', secondsTaken: 0, streak: 0 }));
-});
-
-test('using a hint halves the points', () => {
-  assert.equal(pointsFor({ difficulty: 'normal', secondsTaken: 0, streak: 0, hintUsed: true }), 20);
-});
-
-test('streak bonus is capped', () => {
-  assert.equal(
-    pointsFor({ difficulty: 'easy', secondsTaken: 90, streak: 5 }),
-    pointsFor({ difficulty: 'easy', secondsTaken: 90, streak: 50 })
-  );
-});
-
-test('hintOptions gives 3 distinct sorted digits including the answer', () => {
-  for (let solution = 0; solution <= 9; solution++) {
-    const options = hintOptions(solution);
-    assert.equal(options.length, 3);
-    assert.equal(new Set(options).size, 3);
-    assert.ok(options.includes(solution));
-    assert.deepEqual(options, [...options].sort((a, b) => a - b));
-    assert.ok(options.every((d) => d >= 0 && d <= 9));
+test('every level is at least as complex as the one before, and pays more', () => {
+  for (let n = 1; n < 40; n++) {
+    const a = levelSettings(n);
+    const b = levelSettings(n + 1);
+    assert.ok(b.stepMs <= a.stepMs, `speed at level ${n + 1}`);
+    assert.ok(b.walls >= a.walls, `walls at level ${n + 1}`);
+    assert.ok(b.bananasToClear >= a.bananasToClear, `bananas at level ${n + 1}`);
+    assert.ok(b.puzzleTime <= a.puzzleTime, `puzzle time at level ${n + 1}`);
+    assert.ok(b.pointsPerBanana > a.pointsPerBanana, `points at level ${n + 1}`);
   }
+  assert.ok(levelSettings(2).walls > levelSettings(1).walls);
+  assert.ok(levelSettings(2).stepMs < levelSettings(1).stepMs);
 });
 
-test('isValidDifficulty only accepts known levels', () => {
-  assert.equal(isValidDifficulty('hard'), true);
-  assert.equal(isValidDifficulty('practice'), true);
-  assert.equal(isValidDifficulty('toString'), false);
-  assert.equal(isValidDifficulty('extreme'), false);
+test('levels stay playable however far the player gets', () => {
+  const far = levelSettings(500);
+  assert.ok(far.stepMs >= MIN_STEP_MS);
+  assert.ok(far.walls <= 18);
+  assert.ok(far.bananasToClear <= 10);
+  assert.ok(far.puzzleTime >= 30);
+  assert.equal(levelSettings(0).level, 1);
+  assert.equal(levelSettings(2.7).level, 2);
 });
+
+test('pointsForBananas multiplies by the level value', () => {
+  assert.equal(pointsForBananas(1, 0), 0);
+  assert.equal(pointsForBananas(1, 5), 50);
+  assert.equal(pointsForBananas(3, 5), 150);
+});
+
+test('maxBananasIn grows with time and is never negative', () => {
+  assert.equal(maxBananasIn(-500), 1);
+  assert.equal(maxBananasIn(0), 1);
+  assert.equal(maxBananasIn(MIN_STEP_MS * 10), 11);
+});
+
+test('creditedBananas accepts honest reports', () => {
+  assert.equal(creditedBananas(0, 10_000), 0);
+  assert.equal(creditedBananas(12, 60_000), 12);
+});
+
+test('creditedBananas caps impossible reports and rejects bad input', () => {
+  assert.equal(creditedBananas(1_000_000, 7_000), maxBananasIn(7_000));
+  assert.equal(creditedBananas(-3, 60_000), 0);
+  assert.equal(creditedBananas(2.5, 60_000), 0);
+  assert.equal(creditedBananas('12', 60_000), 0);
+  assert.equal(creditedBananas(undefined, 60_000), 0);
+  assert.equal(creditedBananas(null, 60_000), 0);
+});
+

@@ -1,6 +1,8 @@
 -- Banana Rush database schema (MySQL 8 / MariaDB).
 -- Executed automatically on server start-up; every statement is idempotent.
 -- The "sessions" table is created automatically by express-mysql-session.
+-- Columns added after the first release (games.bananas, games.level, user_stats.total_bananas) are also
+-- added to existing databases by addColumnIfMissing() in db.js.
 
 CREATE TABLE IF NOT EXISTS users (
   id            INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -15,8 +17,10 @@ CREATE TABLE IF NOT EXISTS games (
   user_id     INT UNSIGNED NOT NULL,
   difficulty  ENUM('practice','easy','normal','hard') NOT NULL DEFAULT 'normal',
   score       INT NOT NULL DEFAULT 0,
-  solved      INT NOT NULL DEFAULT 0,
-  attempted   INT NOT NULL DEFAULT 0,
+  bananas     INT NOT NULL DEFAULT 0,             -- bananas eaten in the monkey run
+  level       INT NOT NULL DEFAULT 1,             -- level reached
+  solved      INT NOT NULL DEFAULT 0,             -- rescue puzzles solved
+  attempted   INT NOT NULL DEFAULT 0,             -- rescue puzzles attempted
   lives       INT NOT NULL,
   best_streak INT NOT NULL DEFAULT 0,
   status      ENUM('active','finished','abandoned') NOT NULL DEFAULT 'active',
@@ -35,5 +39,6 @@ CREATE TABLE IF NOT EXISTS user_stats (
   games_played INT NOT NULL DEFAULT 0,
   best_score   INT NOT NULL DEFAULT 0,
   total_solved INT NOT NULL DEFAULT 0,
+  total_bananas INT NOT NULL DEFAULT 0,
   CONSTRAINT fk_stats_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;

@@ -34,7 +34,26 @@ export async function initDatabase() {
   for (const stmt of statements) {
     await pool.query(stmt);
   }
+
+  // 4. Migrations for databases created before the monkey run existed.
+  await addColumnIfMissing('games', 'bananas', 'INT NOT NULL DEFAULT 0 AFTER score');
+  await addColumnIfMissing('games', 'level', 'INT NOT NULL DEFAULT 1 AFTER bananas');
+  await addColumnIfMissing('user_stats', 'total_bananas', 'INT NOT NULL DEFAULT 0');
   return pool;
+}
+
+/**
+ * MySQL has no "ADD COLUMN IF NOT EXISTS", so look the column up first.
+ * Table, column and definition are constants from this file, never user input.
+ */
+async function addColumnIfMissing(table, column, definition) {
+  const [rows] = await pool.query(
+    'SELECT 1 FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?',
+    [table, column]
+  );
+  if (rows.length === 0) {
+    await pool.query(`ALTER TABLE \`${table}\` ADD COLUMN \`${column}\` ${definition}`);
+  }
 }
 
 export function getPool() {

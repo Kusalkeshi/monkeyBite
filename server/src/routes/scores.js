@@ -12,7 +12,7 @@ const router = Router();
 router.get('/leaderboard', async (req, res, next) => {
   try {
     const rows = await query(
-      `SELECT u.username, g.score, g.solved, g.difficulty, g.best_streak AS bestStreak, g.ended_at AS endedAt
+      `SELECT u.username, g.score, g.bananas, g.solved, g.level, g.ended_at AS endedAt
          FROM games g JOIN users u ON u.id = g.user_id
         WHERE g.status = 'finished' AND g.difficulty <> 'practice'
         ORDER BY g.score DESC, g.ended_at ASC
@@ -27,17 +27,17 @@ router.get('/leaderboard', async (req, res, next) => {
 router.get('/me', requireAuth, async (req, res, next) => {
   try {
     const [stats] = await query(
-      'SELECT games_played AS gamesPlayed, best_score AS bestScore, total_solved AS totalSolved FROM user_stats WHERE user_id = ?',
+      'SELECT games_played AS gamesPlayed, best_score AS bestScore, total_solved AS totalSolved, total_bananas AS totalBananas FROM user_stats WHERE user_id = ?',
       [req.session.userId]
     );
     const history = await query(
-      `SELECT id, difficulty, score, solved, attempted, best_streak AS bestStreak, started_at AS startedAt
+      `SELECT id, level, score, bananas, solved, attempted, started_at AS startedAt
          FROM games WHERE user_id = ? AND status = 'finished' AND difficulty <> 'practice'
         ORDER BY started_at DESC LIMIT 10`,
       [req.session.userId]
     );
     res.json({
-      stats: stats ?? { gamesPlayed: 0, bestScore: 0, totalSolved: 0 },
+      stats: stats ?? { gamesPlayed: 0, bestScore: 0, totalSolved: 0, totalBananas: 0 },
       history,
     });
   } catch (err) {

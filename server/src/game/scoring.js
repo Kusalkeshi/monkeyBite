@@ -1,40 +1,54 @@
 /*
  * scoring.js - pure game rules (no I/O), which makes them easy to unit test.
  *
- * Puzzle rule (Banana API / sanfoh "Six Equations"): every banana in the picture hides
- * the SAME digit 0-9; the player must find the digit that makes all six sums correct.
+ * The game has two parts:
+ *  1. MONKEY RUN (main game, plays in the browser): the monkey runs around a walled field
+ *     and eats bananas for points. Hitting a wall costs one of 3 lives. Eating enough
+ *     bananas clears the level; every level is a little more complex than the one before.
+ *  2. RESCUE PUZZLE (Banana API / sanfoh "Six Equations"): when all lives are gone the player
+ *     gets one puzzle. Every banana in the picture hides the SAME digit 0-9. A correct answer
+ *     wins a new life and the run continues; a wrong answer ends the game.
  *
  * AI-assisted: initial version generated with Claude (Anthropic), reviewed and adapted by the student.
  */
 
-/**
- * Settings for each difficulty level.
- *  timeLimit  - seconds per puzzle (0 = no timer)
- *  lives      - wrong answers allowed before game over
- *  multiplier - points multiplier (0 = no score)
- *  ranked     - counts for the leaderboard and statistics
- */
-export const DIFFICULTIES = Object.freeze({
-  practice: { timeLimit: 0, lives: 3, multiplier: 0, ranked: false },
-  easy: { timeLimit: 90, lives: 5, multiplier: 1, ranked: true },
-  normal: { timeLimit: 60, lives: 3, multiplier: 2, ranked: true },
-  hard: { timeLimit: 30, lives: 3, multiplier: 3, ranked: true },
-});
+/** Lives at the start of a game. */
+export const START_LIVES = 3;
+
+/** Lives won by solving a rescue puzzle. */
+export const LIVES_PER_PUZZLE = 1;
+
+/** The monkey never moves faster than one cell per MIN_STEP_MS (also used to cap reported scores). */
+export const MIN_STEP_MS = 70;
 
 /** Extra seconds allowed for network latency / image loading. */
 export const GRACE_SECONDS = 5;
 
-export function isValidDifficulty(difficulty) {
-  return Object.hasOwn(DIFFICULTIES, difficulty);
-}
-
-export function isRanked(difficulty) {
-  return DIFFICULTIES[difficulty].ranked;
-}
-
-/** In practice mode wrong answers do not cost a life. */
-export function losesLifeOnMistake(difficulty) {
-  return difficulty !== 'practice';
+/**
+ * The game starts very simple and gets a little more complex with every level:
+ *
+ *   level | inner walls | step (ms) | bananas to clear | points per banana | puzzle time (s)
+ *     1   |      0      |    230    |        5         |        10         |       60
+ *     2   |      2      |    216    |        6         |        20         |       57
+ *     3   |      4      |    202    |        7         |        30         |       54
+ *    ...  |   up to 18  | down to 90|    up to 10      |    10 x level     |   down to 30
+ *
+ *  stepMs          - milliseconds per monkey step (lower = faster)
+ *  walls           - number of wall segments inside the field (level 1 has only the outer wall)
+ *  bananasToClear  - bananas the monkey must eat to finish the level
+ *  pointsPerBanana - points for each banana eaten on this level
+ *  puzzleTime      - seconds allowed for a rescue puzzle
+ */
+export function levelSettings(level) {
+  const n = Math.max(1, Math.floor(level));
+  return {
+    level: n,
+    stepMs: Math.max(90, 230 - (n - 1) * 14),
+    walls: Math.min(18, (n - 1) * 2),
+    bananasToClear: Math.min(10, 4 + n),
+    pointsPerBanana: 10 * n,
+    puzzleTime: Math.max(30, 60 - (n - 1) * 3),
+  };
 }
 
 /** The Banana API solution is always a single digit 0-9. */
@@ -45,36 +59,28 @@ export function isCorrect(answer, solution) {
   return Number(text) === Number(solution);
 }
 
-export function isTimedOut(difficulty, secondsTaken) {
-  const { timeLimit } = DIFFICULTIES[difficulty];
-  if (timeLimit === 0) return false; // untimed
-  return secondsTaken > timeLimit + GRACE_SECONDS;
+export function isTimedOut(level, secondsTaken) {
+  return secondsTaken > levelSettings(level).puzzleTime + GRACE_SECONDS;
 }
 
 /**
- * Points = (base + time bonus + streak bonus) x difficulty multiplier, halved if a hint was used.
- *  - base: 10
- *  - time bonus: up to 10, proportional to the time left
- *  - streak bonus: 2 per consecutive correct answer, capped at 10
+ * Most bananas a player can possibly have eaten in the given time: every banana needs
+ * at least one step and a step takes at least MIN_STEP_MS.
  */
-export function pointsFor({ difficulty, secondsTaken, streak, hintUsed = false }) {
-  const { timeLimit, multiplier } = DIFFICULTIES[difficulty];
-  if (multiplier === 0) return 0;
-  const remaining = Math.max(0, timeLimit - secondsTaken);
-  const timeBonus = Math.round((remaining / timeLimit) * 10);
-  const streakBonus = Math.min(Math.max(streak, 0), 5) * 2;
-  const points = (10 + timeBonus + streakBonus) * multiplier;
-  return hintUsed ? Math.ceil(points / 2) : points;
+export function maxBananasIn(elapsedMs) {
+  return Math.floor(Math.max(0, elapsedMs) / MIN_STEP_MS) + 1;
 }
 
-/** Hint: three different digits in ascending order, one of which is the solution. */
-export function hintOptions(solution, random = Math.random) {
-  const answer = Number(solution);
-  const others = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].filter((d) => d !== answer);
-  // Fisher-Yates shuffle, then take two decoys
-  for (let i = others.length - 1; i > 0; i--) {
-    const j = Math.floor(random() * (i + 1));
-    [others[i], others[j]] = [others[j], others[i]];
-  }
-  return [answer, others[0], others[1]].sort((a, b) => a - b);
+/**
+ * The browser reports how many bananas were eaten since the last report. Never trust the
+ * client: anything that is not a whole number >= 0 counts as 0, and the number is capped
+ * at what is physically possible in the elapsed time.
+ */
+export function creditedBananas(reported, elapsedMs) {
+  if (!Number.isInteger(reported) || reported < 0) return 0;
+  return Math.min(reported, maxBananasIn(elapsedMs));
+}
+
+export function pointsForBananas(level, bananas) {
+  return bananas * levelSettings(level).pointsPerBanana;
 }
