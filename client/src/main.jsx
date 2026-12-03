@@ -1,5 +1,4 @@
-// Entry point of the React single-page application.
-// AI-assisted: generated with Claude (Anthropic), reviewed by the student.
+
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';

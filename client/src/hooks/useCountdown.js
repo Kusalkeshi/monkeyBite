@@ -1,8 +1,4 @@
-/*
- * useCountdown - a timer driven by setInterval (a TIMER EVENT fired every 250 ms).
- * Calls onExpire once when the time reaches zero.
- * AI-assisted: generated with Claude (Anthropic), reviewed by the student.
- */
+
 import { useEffect, useRef, useState } from 'react';
 
 export function useCountdown(seconds, running, onExpire) {

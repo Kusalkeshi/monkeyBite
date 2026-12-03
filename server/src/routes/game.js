@@ -1,30 +1,4 @@
-/*
- * game.js - game REST endpoints. All require a logged-in user.
- *
- * Game flow:
- *   1. MONKEY RUN  - the browser runs the monkey game, level by level. Level 1 is very simple;
- *                    eating enough bananas clears the level (POST /level-up) and the next one is
- *                    a little more complex. Each time the monkey hits a wall the browser calls
- *                    POST /crash, which takes one life and banks the bananas eaten.
- *   2. RESCUE      - when no lives are left, the player must solve one Banana API puzzle
- *                    (GET /puzzle, POST /answer). Correct = a new life and back to the run;
- *                    wrong or too slow = game over.
- *
- * Anti-cheat design: lives, score and the puzzle solution live in the server-side session.
- * The solution is NEVER sent to the browser before the player has answered, the server
- * measures the puzzle time itself, and reported bananas are capped at what is physically
- * possible in the time played (see creditedBananas in ../game/scoring.js).
- *
- *   POST /api/game/start                   -> starts a new game on level 1
- *   GET  /api/game/state                   -> current game (or null)
- *   POST /api/game/crash   { bananas }     -> monkey hit a wall: bank bananas, lose a life
- *   POST /api/game/level-up { bananas }    -> level cleared: bank bananas, go to the next level
- *   GET  /api/game/puzzle                  -> rescue puzzle image (only when lives are 0)
- *   POST /api/game/answer  { answer }      -> checks the answer (answer = null means time ran out)
- *   POST /api/game/quit    { bananas }     -> ends the game early
- *
- * AI-assisted: initial version generated with Claude (Anthropic), reviewed and adapted by the student.
- */
+
 import { Router } from 'express';
 import { query } from '../db.js';
 import { requireAuth } from '../middleware/requireAuth.js';

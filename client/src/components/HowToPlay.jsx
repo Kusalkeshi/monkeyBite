@@ -1,11 +1,4 @@
-/*
- * HowToPlay.jsx - the rules of both parts of the game:
- *   1. the monkey run (main game), and
- *   2. the rescue puzzle, with an interactive mini example.
- * The example is one real sum from a Banana API puzzle:  1🍌 × 51 = 71🍌  (answer 4).
- * The player taps digits to "try" them and immediately sees whether the sum works.
- * AI-assisted: generated with Claude (Anthropic), reviewed by the student.
- */
+
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import Monkey from './Monkey.jsx';

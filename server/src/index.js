@@ -1,13 +1,4 @@
-/*
- * index.js - entry point of the Banana Rush API server.
- *
- * Architecture (distributed):
- *   React SPA (browser) --HTTP/JSON--> this Express API --SQL--> MySQL
- *                                             |
- *                                             +--HTTPS/JSON--> Banana API (PHP, external server)
- *
- * AI-assisted: initial version generated with Claude (Anthropic), reviewed and adapted by the student.
- */
+
 import express from 'express';
 import session from 'express-session';
 import MySQLStoreFactory from 'express-mysql-session';

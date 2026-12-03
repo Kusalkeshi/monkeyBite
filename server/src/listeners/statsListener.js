@@ -1,9 +1,4 @@
-/*
- * statsListener.js - reacts to GAME_OVER by updating the player's lifetime statistics.
- * The game route does not need to know this happens; it only emits the event.
- *
- * AI-assisted: initial version generated with Claude (Anthropic), reviewed and adapted by the student.
- */
+
 import { gameEvents, GameEvent } from '../events/gameEvents.js';
 import { query } from '../db.js';
 

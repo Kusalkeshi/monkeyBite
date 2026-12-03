@@ -1,8 +1,4 @@
-/*
- * api.js - tiny wrapper around fetch() for talking to our REST API.
- * Every request sends the session cookie (credentials: 'include') and JSON.
- * AI-assisted: generated with Claude (Anthropic), reviewed by the student.
- */
+
 export class ApiError extends Error {
   constructor(message, status) {
     super(message);

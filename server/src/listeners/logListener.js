@@ -1,9 +1,4 @@
-/*
- * logListener.js - simple audit log: prints every application event to the console.
- * Demonstrates that several independent listeners can subscribe to the same events.
- *
- * AI-assisted: initial version generated with Claude (Anthropic), reviewed and adapted by the student.
- */
+
 import { gameEvents, GameEvent } from '../events/gameEvents.js';
 
 export function registerLogListener() {

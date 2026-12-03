@@ -1,11 +1,4 @@
-/*
- * db.js - MySQL connection pool and schema initialisation.
- * Uses the mysql2 driver (https://github.com/sidorares/node-mysql2).
- * All queries use placeholders (?) so user input is never concatenated into SQL,
- * which protects against SQL injection.
- *
- * AI-assisted: initial version generated with Claude (Anthropic), reviewed and adapted by the student.
- */
+
 import { readFile } from 'node:fs/promises';
 import mysql from 'mysql2/promise';
 import { config } from './config.js';

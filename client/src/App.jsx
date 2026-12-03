@@ -1,5 +1,4 @@
-// App.jsx - routes of the single-page application.
-// AI-assisted: generated with Claude (Anthropic), reviewed by the student.
+
 import { useState } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import NavBar from './components/NavBar.jsx';

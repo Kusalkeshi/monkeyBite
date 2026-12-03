@@ -1,21 +1,4 @@
-/*
- * MonkeyRun.jsx - the main game: steer the monkey around the field, eat bananas, avoid walls.
- * (EVENT-DRIVEN PROGRAMMING on the client.)
- *
- * Events handled here:
- *  - keydown            : arrow keys or W A S D steer the monkey
- *  - click              : on-screen arrow buttons (phones / tablets)
- *  - pointerdown / up   : swipe on the field to steer
- *  - timer (setTimeout) : every "step" the monkey moves one cell (the level sets the speed)
- *
- * The component raises its own events to the parent through callbacks:
- *  - onEat()   : the monkey ate a banana
- *  - onCrash() : the monkey ran into a wall (the parent tells the server, which takes a life)
- *  - onClear() : the monkey ate the last banana of the level (the parent loads the next level)
- * When the parent passes a new `game.lives` value after a crash, the monkey respawns in the middle.
- *
- * AI-assisted: generated with Claude (Anthropic), reviewed by the student.
- */
+
 import { useCallback, useEffect, useMemo, useReducer, useRef } from 'react';
 import Monkey from './Monkey.jsx';
 import Banana from './Banana.jsx';

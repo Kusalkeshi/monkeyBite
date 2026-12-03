@@ -1,5 +1,4 @@
-// Registration form. Validation here is for convenience; the server validates again.
-// AI-assisted: generated with Claude (Anthropic), reviewed by the student.
+
 import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';

@@ -1,10 +1,4 @@
-/*
- * JungleBackdrop.jsx - layered rainforest scene fixed behind every page:
- *   misty tree-line silhouettes, sun rays through the canopy, hanging vines,
- *   big banana-plant leaves in the corners and slowly drifting dust motes.
- * Purely decorative SVG + CSS animation (see styles.css, section "jungle backdrop").
- * AI-assisted: generated with Claude (Anthropic), reviewed by the student.
- */
+
 import { useMemo } from 'react';
 
 // One long banana-plant leaf, base at (0,0), pointing up (-y), with parallel side veins.

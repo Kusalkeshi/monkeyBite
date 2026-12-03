@@ -1,17 +1,4 @@
-/*
- * bananaApi.js - client for the third-party Banana API (INTEROPERABILITY).
- *
- * The Banana API is a web service written in PHP by Marc Conrad and runs on a
- * different server. Our Node.js code talks to it over HTTPS using a REST-style GET
- * request and receives JSON, so the two systems interoperate without sharing a
- * language or platform - only the protocol (HTTP) and data format (JSON).
- *
- *   Request : GET https://marcconrad.com/uob/banana/api.php?out=json
- *   Response: { "question": "<url of a PNG puzzle image>", "solution": 7 }
- *
- * Source / documentation: https://marcconrad.com/uob/banana/doc.php
- * AI-assisted: initial version generated with Claude (Anthropic), reviewed and adapted by the student.
- */
+
 import { config } from '../config.js';
 
 export class BananaApiError extends Error {}

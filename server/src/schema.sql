@@ -1,8 +1,3 @@
--- Banana Rush database schema (MySQL 8 / MariaDB).
--- Executed automatically on server start-up; every statement is idempotent.
--- The "sessions" table is created automatically by express-mysql-session.
--- Columns added after the first release (games.bananas, games.level, user_stats.total_bananas) are also
--- added to existing databases by addColumnIfMissing() in db.js.
 
 CREATE TABLE IF NOT EXISTS users (
   id            INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,

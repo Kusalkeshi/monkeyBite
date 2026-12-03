@@ -1,10 +1,4 @@
-/*
- * Leaderboard.jsx - top 10 scores, updated LIVE.
- * The browser opens an EventSource (Server-Sent Events) to GET /api/events. When the
- * server emits a "leaderboard" event (someone finished a game) we reload the table;
- * "activity" events are shown in the live feed. This is server -> client event handling.
- * AI-assisted: generated with Claude (Anthropic), reviewed by the student.
- */
+
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../api.js';
 import Monkey from '../components/Monkey.jsx';

@@ -1,16 +1,4 @@
-/*
- * scoring.js - pure game rules (no I/O), which makes them easy to unit test.
- *
- * The game has two parts:
- *  1. MONKEY RUN (main game, plays in the browser): the monkey runs around a walled field
- *     and eats bananas for points. Hitting a wall costs one of 3 lives. Eating enough
- *     bananas clears the level; every level is a little more complex than the one before.
- *  2. RESCUE PUZZLE (Banana API / sanfoh "Six Equations"): when all lives are gone the player
- *     gets one puzzle. Every banana in the picture hides the SAME digit 0-9. A correct answer
- *     wins a new life and the run continues; a wrong answer ends the game.
- *
- * AI-assisted: initial version generated with Claude (Anthropic), reviewed and adapted by the student.
- */
+
 
 /** Lives at the start of a game. */
 export const START_LIVES = 3;

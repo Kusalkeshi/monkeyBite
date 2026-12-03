@@ -1,8 +1,4 @@
-/*
- * scores.js - leaderboard (public) and personal history (requires login).
- *
- * AI-assisted: initial version generated with Claude (Anthropic), reviewed and adapted by the student.
- */
+
 import { Router } from 'express';
 import { query } from '../db.js';
 import { requireAuth } from '../middleware/requireAuth.js';
