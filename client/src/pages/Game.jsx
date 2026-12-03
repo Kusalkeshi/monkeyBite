@@ -20,6 +20,7 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '../api.js';
+import { playSound } from '../audio/sounds.js';
 import { useCountdown } from '../hooks/useCountdown.js';
 import Monkey from '../components/Monkey.jsx';
 import MonkeyRun from '../components/MonkeyRun.jsx';
@@ -114,6 +115,7 @@ export default function Game() {
       setUnsent(null);
       setGame(data.game);
       setPhase('run');
+      playSound('start');
     } catch (err) {
       setError(err.message);
     }
@@ -172,6 +174,7 @@ export default function Game() {
       const result = await api('/game/answer', { method: 'POST', body: { answer } });
       setGame(result.game);
       setFeedback(result);
+      playSound(result.correct ? 'correct' : 'wrong');
       setPhase('feedback'); // wait for the player to press the button
     } catch (err) {
       setError(err.message);
@@ -187,6 +190,17 @@ export default function Game() {
   const answering = phase === 'puzzle' && imageReady;
   const remaining = useCountdown(puzzle?.seconds ?? 0, answering, handleTimeout);
 
+  // Tick once per second during the last 10 seconds of the puzzle.
+  const secondsLeft = Math.ceil(remaining);
+  useEffect(() => {
+    if (answering && secondsLeft > 0 && secondsLeft <= 10) playSound('tick');
+  }, [answering, secondsLeft]);
+
+  const pickDigit = useCallback((digit) => {
+    setChosen(digit);
+    playSound('pick');
+  }, []);
+
   // Keyboard: a digit picks an answer, Enter confirms it, Escape closes the enlarged puzzle;
   // Enter/Space continues after feedback.
   useEffect(() => {
@@ -195,7 +209,7 @@ export default function Game() {
       if (event.key === 'Escape') {
         setZoomed(false);
       } else if (phase === 'puzzle' && imageReady && /^[0-9]$/.test(event.key)) {
-        setChosen(Number(event.key));
+        pickDigit(Number(event.key));
       } else if (phase === 'puzzle' && imageReady && event.key === 'Enter' && chosen !== null) {
         event.preventDefault();
         submitAnswer(chosen);
@@ -206,7 +220,7 @@ export default function Game() {
     }
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [phase, imageReady, chosen, showHelp, submitAnswer, goNext]);
+  }, [phase, imageReady, chosen, showHelp, pickDigit, submitAnswer, goNext]);
 
   async function quitGame() {
     try {
@@ -419,7 +433,7 @@ export default function Game() {
           <p className="ask">Which digit hides under <strong>every</strong> 🍌? Pick it, then press the green button.</p>
           <div className="numpad">
             {[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map((n) => (
-              <button key={n} disabled={!answering} onClick={() => setChosen(n)}
+              <button key={n} disabled={!answering} onClick={() => pickDigit(n)}
                       className={chosen === n ? 'chosen' : undefined} aria-pressed={chosen === n}>{n}</button>
             ))}
           </div>

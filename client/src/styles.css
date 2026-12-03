@@ -602,7 +602,39 @@ tbody tr:hover { background: rgba(255, 210, 63, .14); }
 .monkey--shy .m-arm--right { transform: rotate(-177deg); }
 .monkey--shy .m-eyes { animation: none; }
 
+/* ---------------------------------------------------------------- game animations */
+.board--crashed { animation: board-shake .4s ease-in-out; }
+.board--cleared { animation: board-glow .6s ease-in-out 2 alternate; }
+.board .points-pop {
+  z-index: 4; pointer-events: none; white-space: nowrap; font: 700 1.4rem 'Fredoka', sans-serif;
+  color: var(--banana); text-shadow: 0 2px 3px rgba(0, 0, 0, .7); opacity: 0; animation: points-up .9s ease-out;
+}
+
+/* ---------------------------------------------------------------- YouTube panel */
+.video-panel {
+  position: relative; z-index: 2; width: min(380px, calc(100% - 32px)); margin: 16px auto 0; padding: 12px;
+  border-radius: 16px; color: #f8ebcf; border: 1px solid #2a160a; box-shadow: var(--shadow-deep);
+  background: var(--grain), linear-gradient(180deg, var(--wood-2), var(--wood-3));
+}
+/* wide screens: in the free space beside the game, so it never covers the field */
+@media (min-width: 1640px) { .video-panel { position: fixed; right: 16px; bottom: 16px; width: 310px; } }
+.video-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.video-frame { aspect-ratio: 16 / 9; min-height: 200px; width: 100%; background: #000; border-radius: 10px; overflow: hidden; }
+.video-frame iframe { display: block; width: 100%; height: 100%; border: 0; }
+.video-panel form { display: flex; gap: 8px; align-items: center; margin-top: 10px; }
+.video-panel input { flex: 1; min-width: 0; margin: 0; padding: 8px 10px; font-size: .9rem; }
+.video-panel .error { margin: 8px 0 0; }
+
 /* ---------------------------------------------------------------- keyframes */
+@keyframes board-shake {
+  0%, 100% { transform: none; } 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); }
+}
+@keyframes board-glow { to { box-shadow: 0 0 0 4px var(--banana), 0 0 40px var(--banana); } }
+@keyframes points-up {
+  0% { transform: translateY(0) scale(.6); opacity: 1; }
+  70% { opacity: 1; }
+  100% { transform: translateY(-48px) scale(1.25); opacity: 0; }
+}
 @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
 @keyframes jump {
   0% { transform: translateY(0) scale(1, 1); }

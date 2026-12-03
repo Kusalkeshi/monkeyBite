@@ -19,6 +19,8 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef } from 'react';
 import Monkey from './Monkey.jsx';
 import Banana from './Banana.jsx';
+import BananaBurst from './BananaBurst.jsx';
+import { playSound } from '../audio/sounds.js';
 import { COLS, ROWS, START, DIRECTIONS, cellKey, keyToCell, createWalls, placeBanana } from '../game/board.js';
 
 const KEYS = {
@@ -40,6 +42,7 @@ function newRound(game) {
     eaten: 0,
     goal: game.bananasToClear - game.levelProgress, // bananas still to eat on this level
     ateAt: 0,
+    ateCell: null, // where the last banana was eaten (the points float up from here)
     hitWall: null,
   };
 }
@@ -86,18 +89,22 @@ export default function MonkeyRun({ game, paused, onEat, onCrash, onClear }) {
           r.status = 'crashed';
           r.hitWall = nextKey;
           redraw();
+          playSound('crash');
           callbacks.current.onCrash();
         } else {
           r.monkey = next;
           if (next.x === r.banana.x && next.y === r.banana.y) {
             r.eaten += 1;
             r.ateAt = Date.now();
+            r.ateCell = next;
             callbacks.current.onEat();
             if (r.eaten >= r.goal) {
               r.status = 'cleared';
               r.banana = null;
+              playSound('levelUp');
               callbacks.current.onClear();
             } else {
+              playSound('eat');
               r.banana = placeBanana(r.walls, r.monkey);
             }
           }
@@ -179,6 +186,12 @@ export default function MonkeyRun({ game, paused, onEat, onCrash, onClear }) {
         <span className="cell monkey-cell" style={{ ...cellStyle(round.monkey), transitionDuration: `${stepMs}ms` }}>
           <Monkey mood={mood} size={48} />
         </span>
+        {round.ateCell && (
+          <span key={`points-${round.eaten}`} className="cell points-pop" style={cellStyle(round.ateCell)} aria-hidden="true">
+            +{game.pointsPerBanana}
+          </span>
+        )}
+        {round.status === 'cleared' && <BananaBurst count={20} />}
         {overlay}
       </div>
 

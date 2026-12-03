@@ -1,4 +1,8 @@
-
+/*
+ * youtube.js - the only code that loads the YouTube IFrame Player API (INTEROPERABILITY).
+ * Docs: https://developers.google.com/youtube/iframe_api_reference (no API key needed).
+ * AI-assisted: generated with Claude (Anthropic), reviewed by the student.
+ */
 const SCRIPT_URL = 'https://www.youtube.com/iframe_api';
 const LOAD_TIMEOUT_MS = 10000;
 
