@@ -1,6 +1,4 @@
-// Profile.jsx - the logged-in player's own statistics and recent games.
-// Only works with a valid session: the server identifies the user from the cookie.
-// AI-assisted: generated with Claude (Anthropic), reviewed by the student.
+
 import { useEffect, useState } from 'react';
 import { api } from '../api.js';
 import { useAuth } from '../context/AuthContext.jsx';

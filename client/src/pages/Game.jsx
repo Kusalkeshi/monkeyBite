@@ -1,23 +1,4 @@
-/*
- * Game.jsx - the game screen. It switches between the two parts of the game:
- *
- *   MONKEY RUN (components/MonkeyRun.jsx) - the main game. Eat bananas for points; hitting
- *     a wall costs one of 3 lives. The game goes level by level: level 1 is an empty field
- *     and a slow monkey, and every cleared level adds walls and speed.
- *   RESCUE PUZZLE (Banana API) - when all lives are gone. A correct answer wins a new life
- *     and the run continues; a wrong answer (or running out of time) ends the game.
- *
- * Events handled here (EVENT-DRIVEN PROGRAMMING on the client):
- *  - onEat / onCrash / onClear : custom events raised by the MonkeyRun component
- *  - click           : play button, number pad, continue, help, end game
- *  - keydown         : type a digit 0-9 to answer the puzzle; Enter / Space continues
- *  - load / error    : the puzzle <img> tells us when it has arrived from the Banana server;
- *                      the countdown only starts once the player can actually see the puzzle
- *  - timer           : useCountdown fires every 250 ms and calls handleTimeout at zero
- *  - promise         : results of async fetch() calls to our REST API
- *
- * AI-assisted: generated with Claude (Anthropic), reviewed by the student.
- */
+
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '../api.js';
 import { playSound } from '../audio/sounds.js';

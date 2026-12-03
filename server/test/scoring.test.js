@@ -1,7 +1,4 @@
-/*
- * Unit tests for the pure game rules. Run with: npm test (uses the built-in node:test runner).
- * AI-assisted: initial version generated with Claude (Anthropic), reviewed and adapted by the student.
- */
+
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {

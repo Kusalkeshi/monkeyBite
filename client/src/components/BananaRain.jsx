@@ -1,9 +1,4 @@
-/*
- * BananaRain.jsx - a few bananas drifting down behind the page.
- * Smaller bananas are "further away": blurrier and more transparent, which gives depth.
- * Positions/speeds are randomised once (useMemo) and animated purely with CSS.
- * AI-assisted: generated with Claude (Anthropic), reviewed by the student.
- */
+
 import { useMemo } from 'react';
 import Banana from './Banana.jsx';
 

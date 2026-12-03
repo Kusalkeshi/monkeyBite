@@ -1,16 +1,4 @@
-/*
- * Monkey.jsx - animated SVG monkey mascot. The look and animation are controlled by the `mood` prop:
- *   idle     - gentle bobbing, blinking, swinging tail
- *   wave     - waves hello (menu screen)
- *   thinking - head tilt, "o" mouth (while a puzzle is on screen)
- *   happy    - jumps with arms up and holds a banana (correct answer)
- *   sad      - droops and shakes with a frown (wrong answer / time up)
- *   shy      - covers its eyes (login page while the password field is focused)
- * Pure SVG + CSS animations (see styles.css, section "Monkey"); no images or libraries.
- * Radial gradients give the fur and skin volume (light from the top-left), the eyes have
- * a brown iris with a catch-light, and a soft contact shadow grounds the monkey.
- * AI-assisted: generated with Claude (Anthropic), reviewed by the student.
- */
+
 import { useId } from 'react';
 import Banana from './Banana.jsx';
 

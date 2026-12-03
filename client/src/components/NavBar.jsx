@@ -1,5 +1,4 @@
-// Top navigation bar.
-// AI-assisted: generated with Claude (Anthropic), reviewed by the student.
+
 import { useSyncExternalStore } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';

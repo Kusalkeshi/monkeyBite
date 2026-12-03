@@ -1,10 +1,4 @@
-/*
- * config.js - central place for all configuration.
- * Values come from environment variables (.env file) so that secrets such as the
- * database password and session secret are never committed to version control.
- *
- * AI-assisted: initial version generated with Claude (Anthropic), reviewed and adapted by the student.
- */
+
 import 'dotenv/config';
 
 const isProd = process.env.NODE_ENV === 'production';
@@ -14,7 +8,7 @@ export const config = {
   isProd,
   db: {
     host: process.env.DB_HOST || 'localhost',
-    port: Number(process.env.DB_PORT) || 3306,
+    port: Number(process.env.DB_PORT) || 3308,
     user: process.env.DB_USER || 'root',
     password: process.env.DB_PASSWORD || '',
     database: process.env.DB_NAME || 'banana_rush',

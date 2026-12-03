@@ -1,0 +1,16 @@
+{
+  "name": "banana-rush",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CIS046-3 Software for Enterprise - Banana Rush puzzle game (React + Node.js + MySQL)",
+  "scripts": {
+    "setup": "npm install && npm --prefix server install && npm --prefix client install",
+    "dev": "concurrently -n server,client -c yellow,cyan \"npm --prefix server run dev\" \"npm --prefix client run dev\"",
+    "build": "npm --prefix client run build",
+    "start": "npm --prefix server start",
+    "test": "npm --prefix server test"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  }
+}

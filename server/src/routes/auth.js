@@ -1,16 +1,4 @@
-/*
- * auth.js - registration, login, logout (VIRTUAL IDENTITY).
- *
- * - Passwords are hashed with bcrypt (salted, deliberately slow) - only the hash is stored.
- * - After login the user id is stored in a server-side session (MySQL "sessions" table);
- *   the browser only receives a signed, httpOnly session-id cookie.
- * - The session id is regenerated at login to prevent session fixation.
- * - Login attempts are rate-limited to slow down brute-force attacks.
- *
- * bcryptjs: https://github.com/dcodeIO/bcrypt.js
- * express-rate-limit: https://github.com/express-rate-limit/express-rate-limit
- * AI-assisted: initial version generated with Claude (Anthropic), reviewed and adapted by the student.
- */
+
 import { Router } from 'express';
 import bcrypt from 'bcryptjs';
 import rateLimit from 'express-rate-limit';

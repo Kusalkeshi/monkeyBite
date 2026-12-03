@@ -1,12 +1,4 @@
-/*
- * VideoPanel.jsx - a small YouTube player that stays on screen while you play.
- * Nothing is loaded from YouTube until the player opens this panel.
- *
- * Events handled here: form submit (new link) and the YouTube player's own
- * onReady / onStateChange / onError events.
- *
- * AI-assisted: generated with Claude (Anthropic), reviewed by the student.
- */
+
 import { useEffect, useRef, useState } from 'react';
 import { describeError, loadYouTubeApi, parseVideoId } from '../services/youtube.js';
 

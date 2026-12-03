@@ -1,8 +1,4 @@
-/*
- * BananaBurst.jsx - bananas explode outwards from the centre (shown after a correct answer).
- * Give it a new `key` each time so React re-mounts it and the CSS animation replays.
- * AI-assisted: generated with Claude (Anthropic), reviewed by the student.
- */
+
 import { useMemo } from 'react';
 import Banana from './Banana.jsx';
 

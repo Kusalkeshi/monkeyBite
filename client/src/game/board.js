@@ -1,14 +1,4 @@
-/*
- * board.js - pure rules of the monkey-run field (no React, no DOM).
- *
- * The field is a grid of COLS x ROWS cells. The outer ring is always wall; from level 2 on,
- * more wall segments are placed at random inside (the server says how many per level).
- * The monkey starts in the middle, inside a small "safe zone" that never gets a wall or a
- * banana, so a respawn is always safe.
- * Bananas are only placed on cells the monkey can actually reach (breadth-first search).
- *
- * AI-assisted: generated with Claude (Anthropic), reviewed by the student.
- */
+
 export const COLS = 21;
 export const ROWS = 15;
 export const START = Object.freeze({ x: 10, y: 7 });

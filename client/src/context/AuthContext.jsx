@@ -1,9 +1,4 @@
-/*
- * AuthContext.jsx - holds "who is logged in" for the whole React app (VIRTUAL IDENTITY, client side).
- * On start-up it asks the server GET /api/auth/me; the browser automatically sends the
- * httpOnly session cookie, so the page itself never sees or stores any token or password.
- * AI-assisted: generated with Claude (Anthropic), reviewed by the student.
- */
+
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { api } from '../api.js';
 

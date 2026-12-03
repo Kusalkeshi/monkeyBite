@@ -1,11 +1,4 @@
-/*
- * sounds.js - all sound effects, made in the browser with the Web Audio API.
- * Each effect is a short list of notes, so there are no audio files to download or credit.
- *
- * Browsers only allow sound after the player clicks or presses a key.
- *
- * AI-assisted: generated with Claude (Anthropic), reviewed by the student.
- */
+
 const MUTE_KEY = 'bananaRush.muted';
 const VOLUME = 0.25;
 

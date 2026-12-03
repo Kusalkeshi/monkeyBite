@@ -1,6 +1,4 @@
-// Redirects to /login when nobody is logged in.
-// Note: this is only for user experience - the real protection is requireAuth on the server.
-// AI-assisted: generated with Claude (Anthropic), reviewed by the student.
+
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 

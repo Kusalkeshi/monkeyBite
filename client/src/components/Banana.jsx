@@ -1,9 +1,4 @@
-/*
- * Banana.jsx - a shaded SVG banana (replaces the flat 🍌 emoji in decorations).
- * Gradients give it a ripe, curved look: green-ish stem, golden body, brown tip,
- * a soft highlight along the inner curve and a ridge line for the peel.
- * AI-assisted: generated with Claude (Anthropic), reviewed by the student.
- */
+
 import { useId } from 'react';
 
 export default function Banana({ size = 32, className = '', style }) {

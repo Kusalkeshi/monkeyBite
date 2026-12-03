@@ -1,13 +1,4 @@
-/*
- * sse.js - Server-Sent Events: pushes server-side game events to every open browser
- * in real time (used by the live leaderboard and activity feed).
- *
- * SSE is a W3C/WHATWG standard built on plain HTTP (Content-Type: text/event-stream),
- * so any client that speaks HTTP can consume it - the browser uses EventSource.
- * Spec: https://html.spec.whatwg.org/multipage/server-sent-events.html
- *
- * AI-assisted: initial version generated with Claude (Anthropic), reviewed and adapted by the student.
- */
+
 import { gameEvents, GameEvent } from '../events/gameEvents.js';
 
 const clients = new Set();

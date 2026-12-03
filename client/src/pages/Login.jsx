@@ -1,5 +1,4 @@
-// Login form. onChange / onSubmit are DOM events handled by React.
-// AI-assisted: generated with Claude (Anthropic), reviewed by the student.
+
 import { useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
